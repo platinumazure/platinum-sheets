@@ -38,7 +38,7 @@ concurrency:
 jobs:
   # Build job
   build:
-    # Pinned: commonmarker 0.23.10 fails to compile on ubuntu-26.04
+    # Pinned so image upgrades are deliberate: test a new one with a build_only run first
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
