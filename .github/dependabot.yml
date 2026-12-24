@@ -11,6 +11,10 @@ updates:
     # Include indirect gems: almost everything here comes in through github-pages
     allow:
       - dependency-type: "all"
+    # terminal-table 1.x (held by github-pages) requires unicode-display_width 1.x
+    ignore:
+      - dependency-name: "unicode-display_width"
+        versions: [">= 2"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
