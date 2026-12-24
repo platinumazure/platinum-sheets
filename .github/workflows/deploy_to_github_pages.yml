@@ -13,6 +13,11 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      build_only:
+        description: "Build the site without deploying it"
+        type: boolean
+        default: false
 
   schedule:
     - cron: '0 9 * * *' # Run every day at 9am UTC (3am or 4am US Central)
@@ -25,20 +30,22 @@ permissions:
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# Build-only runs get their own group so they never displace a queued deployment.
 concurrency:
-  group: "pages"
+  group: ${{ inputs.build_only && format('build-only-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
   # Build job
   build:
-    runs-on: ubuntu-latest
+    # Pinned: commonmarker 0.23.10 fails to compile on ubuntu-26.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Ruby
-        # https://github.com/ruby/setup-ruby/releases/tag/v1.207.0
-        uses: ruby/setup-ruby@4a9ddd6f338a97768b8006bf671dfbad383215f4
+        # https://github.com/ruby/setup-ruby/releases/tag/v1.349.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
         with:
           bundler-cache: true # runs 'bundle install' and caches installed gems automatically
           cache-version: 0 # Increment this number if you need to re-download cached gems
@@ -56,6 +63,8 @@ jobs:
 
   # Deployment job
   deploy:
+    # inputs.build_only is empty for push and schedule runs, so those deploy
+    if: ${{ !inputs.build_only }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
