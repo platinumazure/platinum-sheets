@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: "bundler"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # One PR for routine updates; major versions still get their own PR
+    groups:
+      gems-minor-and-patch:
+        update-types: ["minor", "patch"]
+    # Include indirect gems: almost everything here comes in through github-pages
+    allow:
+      - dependency-type: "all"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]
